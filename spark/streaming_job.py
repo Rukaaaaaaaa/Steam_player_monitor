@@ -1,9 +1,14 @@
 import os
 
 os.environ["HADOOP_HOME"] = "C:/hadoop"
+os.environ["PATH"] += ";C:/hadoop/bin"
+
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import *
 from pyspark.sql.types import *
+
+# ---------------------------
+# CREATE SPARK SESSION
+# ---------------------------
 
 spark = (
     SparkSession.builder.appName("PlayerBehaviorStreaming")
@@ -11,12 +16,12 @@ spark = (
     .getOrCreate()
 )
 
-# Create Spark session
-spark = SparkSession.builder.appName("PlayerBehaviorStreaming").getOrCreate()
-
 spark.sparkContext.setLogLevel("WARN")
 
-# Define schema (IMPORTANT)
+# ---------------------------
+# DEFINE SCHEMA
+# ---------------------------
+
 schema = StructType(
     [
         StructField("user_id", StringType(), True),
@@ -26,62 +31,29 @@ schema = StructType(
     ]
 )
 
-# Read stream from folder
+# ---------------------------
+# READ STREAMING DATA
+# ---------------------------
+
 df = (
     spark.readStream.option("header", True)
     .option("timestampFormat", "yyyy-MM-dd HH:mm:ss")
     .schema(schema)
-    .csv("file:///D:/bigData/lasterm/data/stream_input")
+    .csv("file:///D:/bigData/Steam_player_monitor/data/stream_input")
 )
 
 # ---------------------------
-# 🔥 1. Most played games
-# ---------------------------
-top_games = (
-    df.groupBy("game")
-    .agg(sum("session_time").alias("total_playtime"))
-    .orderBy(desc("total_playtime"))
-)
-
-# ---------------------------
-# 🔥 2. Most active players
-# ---------------------------
-top_players = (
-    df.groupBy("user_id")
-    .agg(sum("session_time").alias("total_time"))
-    .orderBy(desc("total_time"))
-)
-
-# ---------------------------
-# 🔥 3. Activity over time
-# ---------------------------
-activity = df.groupBy(window("timestamp", "1 hour")).agg(
-    sum("session_time").alias("total_activity")
-)
-
-# ---------------------------
-# OUTPUT (console)
+# WRITE RAW STREAM TO OUTPUT
 # ---------------------------
 
-query1 = (
-    top_games.writeStream.outputMode("complete")
-    .format("console")
-    .option("truncate", False)
+query = (
+    df.writeStream.outputMode("append")
+    .format("csv")
+    .option("path", "output/live_data")
+    .option("checkpointLocation", "output/checkpoint_live_data")
     .start()
 )
 
-query2 = (
-    top_players.writeStream.outputMode("complete")
-    .format("console")
-    .option("truncate", False)
-    .start()
-)
+print("Streaming started...")
 
-query3 = (
-    activity.writeStream.outputMode("complete")
-    .format("console")
-    .option("truncate", False)
-    .start()
-)
-
-spark.streams.awaitAnyTermination()
+query.awaitTermination()
