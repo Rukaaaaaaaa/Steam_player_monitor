@@ -1,125 +1,186 @@
-# 🎮 Real-time Player Behavior Monitoring System
+# 🎮 Steam Player Behavior Monitoring System
 
-## 📌 Overview
+## 📌 Project Overview
 
-This project implements a **real-time data processing system** to analyze player behavior using game activity data.
-It simulates streaming data from a static dataset and processes it using **Apache Spark Structured Streaming**.
+This project is a **real-time Big Data analytics system** that monitors and analyzes player behavior using Steam gaming activity data.
 
-The system tracks:
-
-- Player activity patterns
-- Most played games
-- Most active users
-- Time-based behavior trends
+The system simulates real-time streaming from a static dataset by generating artificial timestamps and sending data continuously in small batches. The streaming data is processed using Apache Spark Structured Streaming and visualized through a live dashboard built with Streamlit.
 
 ---
 
-## 🎯 Objectives
+# 🎯 Objectives
 
-- Simulate real-time data streaming from batch data
-- Apply distributed stream processing using Spark
-- Extract meaningful insights about player behavior
-- Demonstrate a complete Big Data pipeline
+- Build a distributed real-time data processing pipeline
+- Simulate realistic streaming behavior from static data
+- Analyze player activity and gaming trends
+- Visualize continuously updated metrics through a dashboard UI
 
 ---
 
-## 🗂️ Project Structure
+# 🧠 Features
 
+✅ Data preprocessing and timestamp generation
+✅ Real-time streaming simulation using micro-batches
+✅ Distributed stream processing with Apache Spark
+✅ Live dashboard with continuously updated metrics
+✅ Player activity analysis and visualization
+
+---
+
+# 🏗️ System Architecture
+
+```text
+Steam Dataset
+      ↓
+Data Preprocessing
+      ↓
+Batch Generation
+      ↓
+Streaming Simulator
+      ↓
+Apache Spark Streaming
+      ↓
+Processed Output
+      ↓
+Streamlit Dashboard
 ```
-player-behavior-streaming/
+
+---
+
+# 📂 Project Structure
+
+```text
+Steam_player_monitor/
+│
+├── dashboard/
+│   └── app.py
 │
 ├── data/
-│   ├── raw/               # Original dataset
-│   ├── processed/         # Cleaned + timestamped data
-│   ├── stream_batches/    # Split batch files
-│   └── stream_input/      # Streaming input folder (Spark reads here)
+│   ├── raw/
+│   ├── processed/
+│   ├── stream_batches/
+│   └── stream_input/
+│
+├── output/
+│   ├── live_data/
+│   └── checkpoint_live_data/
 │
 ├── scripts/
-│   └── preprocessing.py   # Data preprocessing script
+│   └── preprocessing.py
 │
 ├── simulator/
-│   ├── stream_simulator.py # Batch creation
-│   └── send_stream.py      # Real-time data sender
+│   ├── stream_simulator.py
+│   └── send_stream.py
 │
 ├── spark/
-│   └── streaming_job.py   # Spark streaming job
+│   └── streaming_job.py
 │
-├── output/                # Results / logs
+├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## 📊 Dataset
+# 📊 Dataset
 
-This project uses a public dataset from Kaggle:
+Dataset used:
 
-- Steam Video Games dataset (`steam_video_games.csv`)
-- Contains:
-  - User ID
-  - Game name
-  - Playtime
+- Steam Video Games Dataset
+
+Dataset contains:
+
+- User ID
+- Game Name
+- Playtime Information
+
+Original dataset does not contain streaming timestamps, so artificial timestamps were generated during preprocessing.
 
 ---
 
-## ⚙️ System Architecture
+# ⚙️ Technologies Used
 
+- Python
+- Pandas
+- NumPy
+- Apache Spark (PySpark)
+- Structured Streaming
+- Streamlit
+
+---
+
+# 🔄 Data Processing Pipeline
+
+## 1. Data Preprocessing
+
+The raw dataset is cleaned and transformed:
+
+- Remove invalid data
+- Generate artificial timestamps
+- Create session-based activity records
+
+Output:
+
+```text
+processed_data.csv
 ```
-Raw Dataset → Preprocessing → Batch Files → Simulator → Spark Streaming → Output
+
+---
+
+## 2. Batch Simulation
+
+Processed data is split into smaller chunks to simulate real-time streaming behavior.
+
+Example:
+
+```text
+batch_0.csv
+batch_1.csv
+batch_2.csv
 ```
 
 ---
 
-## 🔄 Data Processing Workflow
+## 3. Streaming Simulation
 
-### 1. Preprocessing
+A Python simulator continuously sends batch files into the streaming input directory with delay intervals.
 
-- Clean dataset (remove nulls, duplicates)
-- Convert playtime into **sessions**
-- Generate **synthetic timestamps**
-- Output:
+This simulates:
 
-  ```
-  processed_data.csv
-  ```
+- Frequent system updates
+- Real-time player activity
 
 ---
 
-### 2. Batch Simulation
+## 4. Distributed Stream Processing
 
-- Split processed data into small files (50–100 rows each)
-- Stored in:
-
-  ```
-  data/stream_batches/
-  ```
+Apache Spark Structured Streaming continuously reads incoming data and stores processed streaming output.
 
 ---
 
-### 3. Real-time Simulation
+## 5. Dashboard Visualization
 
-- A Python script sends batch files one by one with delay
-- Simulates real-time streaming
+The Streamlit dashboard continuously updates and displays:
 
----
-
-### 4. Stream Processing (Spark)
-
-- Reads data from:
-
-  ```
-  data/stream_input/
-  ```
-
-- Performs:
-  - Aggregation (top games, top players)
-  - Time-based analysis (activity per window)
+- Total sessions
+- Active players
+- Total playtime
+- Most played games
+- Most active players
+- Activity trends over time
 
 ---
 
-## 🚀 How to Run
+# 🚀 How To Run
 
-### 1. Preprocess data
+## Step 1 — Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## Step 2 — Preprocess dataset
 
 ```bash
 python scripts/preprocessing.py
@@ -127,7 +188,7 @@ python scripts/preprocessing.py
 
 ---
 
-### 2. Create batch files
+## Step 3 — Create streaming batches
 
 ```bash
 python simulator/stream_simulator.py
@@ -135,7 +196,7 @@ python simulator/stream_simulator.py
 
 ---
 
-### 3. Start Spark streaming
+## Step 4 — Start Spark Streaming
 
 ```bash
 python spark/streaming_job.py
@@ -143,7 +204,9 @@ python spark/streaming_job.py
 
 ---
 
-### 4. Run simulator (in another terminal)
+## Step 5 — Start Streaming Simulator
+
+Open another terminal:
 
 ```bash
 python simulator/send_stream.py
@@ -151,49 +214,65 @@ python simulator/send_stream.py
 
 ---
 
-## 📈 Output
+## Step 6 — Run Dashboard
 
-The system prints real-time results in console:
+Open another terminal:
 
-- Most played games
-- Most active players
-- Activity trends over time
+```bash
+python -m streamlit run dashboard/app.py
+```
 
 ---
 
-## 🛠️ Technologies Used
+# 📈 Dashboard Features
 
-- Python
-- Pandas
-- NumPy
-- Apache Spark (PySpark)
+The dashboard provides real-time visualization including:
+
+- Live KPI metrics
+- Top games analysis
+- Top players analysis
+- Activity timeline charts
+- Continuous auto-refresh updates
+
+---
+
+# 📌 Key Big Data Concepts Demonstrated
+
+- Distributed Computing
 - Structured Streaming
+- Stream Processing
+- Micro-batch Simulation
+- Real-time Analytics
+- Data Visualization
 
 ---
 
-## ⚠️ Notes
+# ⚠️ Important Notes
 
-- Streaming jobs run continuously until manually stopped (`Ctrl + C`)
-- On Windows, `winutils.exe` is required for Hadoop compatibility
-- Use absolute paths (`file:///`) for Spark file streaming
-
----
-
-## 🧠 Key Concepts Demonstrated
-
-- Real-time data simulation
-- Stream processing
-- Window-based aggregation
-- Distributed computing
+- Hadoop `winutils.exe` is required on Windows
+- Spark output folders should be cleaned before rerunning
+- Streaming jobs run continuously until manually stopped
 
 ---
 
-## 📌 Conclusion
+# 🔮 Future Improvements
 
-This project demonstrates how batch data can be transformed into a **real-time analytics system**, providing insights into player behavior using scalable Big Data technologies.
+Potential future enhancements:
+
+- Apache Kafka integration
+- Real-time alerts
+- Machine learning prediction
+- Cloud deployment
+- Advanced analytics dashboard
 
 ---
 
-## 👤 Author
+# 👤 Author
 
 Vu Phung Trung Kien
+
+---
+
+# 📄 Conclusion
+
+This project demonstrates how static datasets can be transformed into a realistic real-time analytics system using Big Data technologies. The system successfully simulates streaming player activity, processes data continuously using Apache Spark, and visualizes insights through an interactive dashboard.
