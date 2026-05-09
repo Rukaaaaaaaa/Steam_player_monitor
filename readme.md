@@ -274,7 +274,3 @@ Potential future enhancements:
 Vu Phung Trung Kien
 
 ---
-
-# 📄 Conclusion
-
-This project demonstrates how static datasets can be transformed into a realistic real-time analytics system using Big Data technologies. The system successfully simulates streaming player activity, processes data continuously using Apache Spark, and visualizes insights through an interactive dashboard.
